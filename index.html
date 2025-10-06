@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Desktop Clone</title>
+    
+    <!-- Adicionando Font Awesome para melhorar os ícones -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark-primary: #111b21; /* Cor da Lista de Chats e Cabeçalhos */
+            --bg-dark-secondary: #0b141a; /* Cor do Fundo Principal (corpo) e Barra de Input */
+            --bg-chat-list: #111b21;
+            --message-bg-received: #202c33; /* Bolha Recebida */
+            --message-bg-sent: #005c4b; /* Bolha Enviada */
+            --text-primary: #e9edef; /* Texto Principal (Branco) */
+            --text-secondary: #8696a0; /* Texto Secundário (Cinza/Claro) */
+            --border-color: #2f3336; /* Cor da Linha Divisória */
+            --active-chat-bg: #2a3942; /* Chat Ativo (Hover/Selected) */
+            --hover-bg: #1d252c; /* Hover genérico */
+            --search-input-bg: #202c33; /* Fundo do campo de pesquisa e input */
+            /* Filtros para garantir que os ícones fiquem claros no dark mode */
+            --icon-color-primary: #8696a0; /* Cinza-azulado */
+            --icon-color-white: #e9edef; /* Branco */
+        }
+
+        /* Otimização: Em vez de usar filtros, estilizar diretamente o SVG */
+        .icon svg {
+            fill: var(--icon-color-primary);
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .icon.chat svg,
+        .icon.send svg,
+        .icon.mic svg {
+            /* Ícones ativos ou principais mais brancos/claros */
+            fill: var(--icon-color-white); 
+        }
+
+        /* Ajustes no CSS para remover os filtros e usar a cor de preenchimento (fill) */
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-dark-secondary);
+            color: var(--text-primary);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .whatsapp-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            background-color: var(--bg-dark-secondary);
+        }
+
+        /* ------------------------------------------- */
+        /* NAV BAR */
+        /* ------------------------------------------- */
+
+        .nav-bar {
+            width: 60px;
+            background-color: var(--bg-dark-primary); 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0 0 0;
+            border-right: 1px solid var(--border-color);
+            position: relative;
+            gap: 20px; 
+        }
+
+        .logo-whatsapp {
+            width: 32px; 
+            height: 32px;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .nav-icons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-grow: 1; 
+        }
+        
+        .nav-icons-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-bottom: 25px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+
+        /* ------------------------------------------- */
+        /* LISTA DE CHATS */
+        /* ------------------------------------------- */
+
+        .chat-list {
+            width: 350px;
+            min-width: 320px;
+            background-color: var(--bg-chat-list);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-list-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-dark-primary); 
+        }
+
+        .chat-list-header .search-container input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            background: var(--search-input-bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-list-header .search-container input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .conversations {
+            flex: 1;
+            overflow-y: auto;
+            background-color: var(--bg-dark-primary); 
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .chat-item.active {
+            background: var(--active-chat-bg);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b434a;
+            margin-right: 12px;
+            object-fit: cover;
+            overflow: hidden;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-info {
+            flex-grow: 1;
+            overflow: hidden;
+            padding-right: 10px;
+        }
+
+        .chat-info .name {
+            display: block;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .chat-info .message {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-secondary);
+            align-self: flex-start;
+            margin-top: 5px;
+        }
+
+        /* ------------------------------------------- */
+        /* ÁREA DE CHAT E MENSAGENS */
+        /* ------------------------------------------- */
+        
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark-secondary);
+            position: relative;
+        }
+
+        .message-container {
+            flex: 1;
+            padding: 30px 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            /* Fundo do chat-area (corrigido para o message-container) */
+            background-image: url('img/2.png');
+            background-size: cover; 
+            background-repeat: repeat;
+            background-position: center;
+            background-color: #111b21; 
+        }
+
+        .chat-header {
+            min-height: 59px;
+            background-color: var(--bg-dark-primary); 
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px; 
+        }
+
+        .chat-header h2 {
+            font-size: 16px;
+            margin: 0;
+            color: var(--text-primary);
+        }
+        
+        .chat-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+            align-items: center; /* Garante que os ícones fiquem alinhados */
+        }
+
+        .chat-actions .icon svg {
+             /* Ícones de ação do chat header devem ser cinzas */
+            fill: var(--icon-color-primary); 
+        }
+
+        .message {
+            max-width: 65%;
+            padding: 8px 12px 6px 12px;
+            border-radius: 7.5px;
+            margin-bottom: 2px;
+            font-size: 14.2px;
+            line-height: 1.3;
+            position: relative;
+            word-break: break-word;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: var(--message-bg-sent);
+            color: var(--text-primary);
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: var(--message-bg-received);
+            color: var(--text-primary);
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-left: 10px;
+            display: block;
+            float: right;
+            margin-top: 5px;
+            white-space: nowrap;
+        }
+
+        /* ------------------------------------------- */
+        /* INPUT DE MENSAGEM */
+        /* ------------------------------------------- */
+
+        .message-input {
+            min-height: 62px;
+            background-color: var(--bg-dark-primary); 
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .message-input-area {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            background-color: var(--message-bg-received);
+            border-radius: 21px;
+            margin: 0 8px;
+        }
+
+        .message-input-area input {
+            flex-grow: 1;
+            padding: 10px 12px;
+            border: none;
+            background-color: transparent;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .message-input .input-icon {
+            width: 28px;
+            height: 28px;
+            margin: 0 5px; 
+            cursor: pointer;
+            /* O SVG dentro do .input-icon precisa de mais espaço */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .message-input .input-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--icon-color-primary);
+        }
+        
+        /* Ajuste específico para o ícone de microfone/enviar */
+        .message-input .input-icon.mic svg {
+            fill: var(--icon-color-white);
+        }
+
+        /* Ajustando o ícone de olho para ser um círculo perfeito */
+        .icon.eye i {
+            font-size: 24px;
+            color: var(--icon-color-primary);
+            border-radius: 50%;
+            background-color: var(--bg-dark-primary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon.eye:hover i {
+            color: var(--icon-color-white);
+            background-color: var(--hover-bg);
+        }
+
+
+        /* ------------------------------------------- */
+        /* SCROLLBAR */
+        /* ------------------------------------------- */
+        
+        ::-webkit-scrollbar {
+            width: 6px; 
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #606b74; 
+            border-radius: 6px;
+            border: 1px solid var(--bg-dark-secondary); 
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #77848f;
+        }
+
+        /* Ajustando os ícones na parte inferior */
+        .nav-icons-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon i {
+            font-size: 24px;
+            color: var(--icon-color-primary);
+            transition: color 0.3s;
+        }
+
+        .icon:hover i {
+            color: var(--icon-color-white);
+        }
+    </style>
+</head>
+<body>
+    <div class="whatsapp-container">
+        <aside class="nav-bar">
+            <img src="img/1.png" alt="WhatsApp Logo" class="logo-whatsapp">
+            
+            <div class="nav-icons">
+                <div class="icon chat" title="Conversas">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="icon call" title="Chamadas">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <div class="icon eye" title="Visualizar">
+                    <i class="fas fa-eye"></i>
+                </div>
+            </div>
+            
+            <div class="nav-icons-bottom">
+                <!-- Adicionando o ícone de estrela acima da pasta -->
+                <div class="icon star" title="Favoritos">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="icon archived" title="Conversas Arquivadas">
+                    <i class="fas fa-folder"></i>
+                </div>
+                <div class="icon joao" title="Configurações">
+                    <i class="fas fa-cog"></i>
+                </div>
+            </div>
+            
+            <div class="profile-photo" title="Mariana">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Mariana">
+            </div>
+        </aside>
+
+        <section class="chat-list">
+            <header class="chat-list-header">
+                <div class="search-container">
+                    <input type="text" placeholder="Pesquisar ou começar uma nova conversa">
+                </div>
+            </header>
+            
+            <div class="conversations">
+                
+                <div class="chat-item">
+                    <div class="avatar metaai">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Foto de Perfil de Lucas (Meta AI)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Lucas</span>
+                        <span class="message">Assistente virtual inteligente</span>
+                    </div>
+                    <span class="timestamp">25/08/2023</span>
+                </div>
+
+                <div class="chat-item active">
+                    <div class="avatar joao">
+                        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Foto de Perfil de João (Anaconda)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">João</span>
+                        <span class="message">Status: online | "zip zop"</span>
+                    </div>
+                    <span class="timestamp">13:24</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Foto de Perfil de Mariana (você)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Mariana (você)</span>
+                        <span class="message">karina.jeirina@jercs.com</span>
+                    </div>
+                    <span class="timestamp">23/09/2025</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar luxah">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Foto de Perfil de Beatriz (Luxah)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Beatriz</span>
+                        <span class="message">"Tá quente hoje!"</span>
+                    </div>
+                    <span class="timestamp">Ontem</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar carlinhos">
+                        <img src="https://randomuser.me/api/portraits/men/12.jpg" alt="Foto de Perfil de Carlos">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Carlos</span>
+                        <span class="message">Adora figurinhas</span>
+                    </div>
+                    <span class="timestamp">27/08/2025</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Foto de Perfil de Eduardo">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Eduardo</span>
+                        <span class="message">Recado importante: sua solicitação</span>
+                    </div>
+                    <span class="timestamp">21/06/2023</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar vo">
+                        <img src="https://randomuser.me/api/portraits/women/80.jpg" alt="Foto de Perfil de Dona Lúcia (Vó)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Dona Lúcia</span>
+                        <span class="message">Enviou uma imagem</span>
+                    </div>
+                    <span class="timestamp">27/06/2023</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar lanche">
+                        <img src="https://randomuser.me/api/portraits/men/50.jpg" alt="Foto de Perfil de Pedro (Lanche Coletivo - PW)">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Pedro</span>
+                        <span class="message">Vídeo compartilhado no grupo</span>
+                    </div>
+                    <span class="timestamp">19/06/2025</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/men/33.jpg" alt="Foto de Perfil de Fernando">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Fernando</span>
+                        <span class="message">"Chegando em 5 minutos!"</span>
+                    </div>
+                    <span class="timestamp">Hoje</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/women/34.jpg" alt="Foto de Perfil de Ana Clara">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Ana Clara</span>
+                        <span class="message">"Vamos marcar para amanhã?"</span>
+                    </div>
+                    <span class="timestamp">Ontem</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/men/35.jpg" alt="Foto de Perfil de Rafael">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Rafael</span>
+                        <span class="message">"Enviou um documento"</span>
+                    </div>
+                    <span class="timestamp">27/09/2025</span>
+                </div>
+
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/women/46.jpg" alt="Foto de Perfil de Camila">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Camila</span>
+                        <span class="message">"Enviou um áudio"</span>
+                    </div>
+                    <span class="timestamp">Ontem</span>
+                </div>
+                
+                <div class="chat-item">
+                    <div class="avatar">
+                        <img src="https://randomuser.me/api/portraits/men/47.jpg" alt="Foto de Perfil de Gustavo" width="40" height="40">
+                    </div>
+                    <div class="chat-info">
+                        <span class="name">Gustavo</span>
+                        <span class="message">"Vamos nos encontrar?"</span>
+                    </div>
+                    <span class="timestamp">27/09/2025</span>
+                </div>
+            </div>
+        </section>
+
+        <main class="chat-area">
+            <header class="chat-header">
+                <div class="avatar joao">
+                    <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="João" width="40" height="40">
+                </div>
+                <h2>João</h2>
+                <div class="chat-actions">
+                    <div class="icon search" title="Pesquisar">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="icon video-call" title="Chamada de vídeo">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="icon more-options" title="Mais opções">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="message-container">
+                </div>
+            
+            <footer class="message-input">
+                <div class="input-icon emoji" title="Emoji">
+                    <i class="fas fa-smile"></i>
+                </div>
+
+                <div class="input-icon clip" title="Anexar">
+                    <i class="fas fa-paperclip"></i>
+                </div>
+
+                <div class="message-input-area">
+                    <input type="text" placeholder="Mensagem">
+                </div>
+                
+                <div class="input-icon mic">
+                    <i class="fas fa-microphone"></i>
+                </div>
+            </footer>
+        </main>
+    </div>
+    
+    <script src="script.js"></script> 
+</body>
+</html>
